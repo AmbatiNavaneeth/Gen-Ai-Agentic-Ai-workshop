@@ -1,0 +1,116 @@
+Week 1 – Enterprise Structured Ingestion Firewall
+1. What did we build?
+We built an AI-powered system that takes normal human messages and converts them into structured JSON.
+
+Imagine a company receives thousands of customer messages:
+- "My payment was deducted twice."
+- "Someone accessed my account."
+- "I want to close my account."
+- "Where is my order?"
+A normal LLM might respond with paragraphs. But companies need structured information that their software can understand.
+
+Our application solves that problem.
+Example: Input
+My payment was deducted twice.
+
+AI processing
+1
+Security check
+
+2
+Groq LLM analysis
+
+3
+Instructor + Pydantic validation
+
+4
+Token counting
+
+
+
+Structured output
+{
+  "intent": "transaction_issue",
+  "risk": "medium",
+  "priority": "normal",
+  "amount": null,
+  "currency": null
+}
+
+
+
+2. Concepts you must understand
+These are the important concepts from Week 1.
+Concept	What you should understand
+LLM	AI model that understands and generates text
+Prompt engineering	Giving instructions to an LLM
+Structured output	Getting predictable JSON instead of paragraphs
+Pydantic	Validating data against predefined rules
+Instructor	Connecting LLM responses with Pydantic schemas
+FastAPI	Building APIs using Python
+Prompt injection	Attempts to manipulate an LLM through malicious input
+Regex	Pattern matching for detecting suspicious text
+Tokenization	Breaking text into tokens
+tiktoken	Estimating token counts
+CORS	Allowing browser requests between different origins
+
+Let's understand how these concepts connect.
+3. Understand the architecture
+
+Your application has two main parts.
+
+Frontend
+- index.html – Structure of the dashboard.
+- style.css – Design and appearance.
+- script.js – Sends requests and displays responses.
+Backend
+- main.py – Receives API requests.
+- config.py – Initializes Groq and Instructor.
+- schemas/ingestion.py – Defines Pydantic models.
+- services/llm_service.py – Communicates with the LLM.
+- utils/security.py – Checks suspicious input.
+- utils/token_counter.py – Calculates token metadata.
+The most important thing: each file has a separate responsibility.
+4. Understand the complete request flow
+Suppose a user enters:
+
+"My payment was deducted twice."
+
+What happens?
+1. JavaScript captures the message.
+2. fetch() sends a POST request to /analyze.
+3. FastAPI receives the message.
+4. check_input() checks for configured suspicious patterns.
+5. analyze_with_llm() sends the message to Groq through Instructor.
+6. The LLM generates structured data.
+7. Pydantic validates the response.
+8. calculate_token_metadata() calculates token counts.
+9. FastAPI returns JSON.
+10. JavaScript displays the response.
+You should be able to explain this entire flow without looking at your code.
+
+5. Important differences to remember
+Groq vs Instructor
+- Groq provides access to the LLM.
+- Instructor helps obtain structured responses using Pydantic.
+Pydantic vs FastAPI
+- Pydantic validates data.
+- FastAPI builds the API and handles HTTP requests.
+Prompt injection vs Regex
+- Prompt injection is an attack technique.
+- Regex is one basic method we use to detect selected suspicious patterns.
+Tokens vs Words
+- A token is not necessarily one word.
+- One word can consist of multiple tokens.
+6. What you should be able to answer in an interview
+Try answering these without looking at your notes:
+1. What problem does your Enterprise Structured Ingestion Firewall solve?
+2. Why did you use structured outputs instead of normal LLM responses?
+3. What is Pydantic?
+4. Why did you use Instructor?
+5. How does FastAPI communicate with your frontend?
+6. What is prompt injection?
+7. How does your security filter work?
+8. What happens if the LLM returns an invalid response?
+9. Why do we count tokens?
+10. Explain your complete project architecture.
