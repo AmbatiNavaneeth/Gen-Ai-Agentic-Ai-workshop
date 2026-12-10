@@ -1,0 +1,377 @@
+Week 2, we're moving from simply understanding a message to actually responding to it.
+1. What we'll build
+Example:
+USER QUESTION
+
+"My payment was deducted twice. How can I get my money back?"
+STEP 1 — INTENT DETECTION
+
+transaction_issue
+STEP 2 — LLM RESPONSE GENERATION
+
+The LLM uses the detected intent and user message to generate a relevant answer.
+STEP 3 — MARKDOWN RESPONSE
+
+Sorry about the duplicate deduction!
+1. Check your transaction history.
+2. Keep the transaction IDs ready.
+3. Contact the payment support team.
+Please don't share your OTP or PIN.
+STEP 4 — REACT UI
+
+The response is displayed in a nicely formatted interface.
+2. Concepts you need to understand
+Topic	Simple meaning
+LLM API / SDK	Connecting Python to an AI model such as Groq
+Prompt templates	Creating reusable prompts with dynamic values
+Dynamic context	Giving the LLM relevant information before generating an answer
+Intent detection	Identifying what the user wants
+LangChain	A framework that helps connect LLMs, prompts and other components
+Markdown	Formatting responses with headings, lists, bold text, etc.
+React Markdown	Displaying Markdown as formatted content in React
+Error handling	Handling API failures, invalid responses and other errors
+3. What changes from Week 1?
+Our Week 1 project currently has a simple HTML/CSS/JavaScript frontend, not React.
+
+Week 2 specifically asks for Markdown rendering in React. So we'll need to introduce a React frontend while reusing our Python backend and understanding which parts of the existing workflow need to change.
+4. Recommended learning order
+I'd suggest learning these in this order:
+1. LLM API integration using Groq.
+2. Prompt templates and dynamic prompts.
+3. Intent detection and context-aware response generation.
+4. LangChain fundamentals.
+5. Markdown generation.
+6. React and react-markdown.
+7. Error handling and testing.
+One important distinction: Instructor and Pydantic helped us generate validated JSON in Week 1. In Week 2, we'll learn how to use the information extracted from that JSON to generate a useful natural-language answer.
+
+Our goal should be to understand each step before writing the code.
+
+One date note: the announcement says Saturday, 17 October 2026, which is already in the past relative to today (10 December 2026). 
+
+We can start with Topic 1: How Python connects to an LLM API using Groq, building on the project we already completed.
+
+ok
+Great. Let's start Week 2 with Topic 1: LLM API Integration using Groq.
+
+We'll learn the concept first, then understand the code, and finally implement it in our project. One step at a time.
+
+ok
+Let's begin with the basics.
+Topic 1: What is LLM API integration?
+An LLM is a Large Language Model, such as GPT, Gemini or Llama.
+
+To use an LLM in our Python application, we need a way to communicate with it. That's where an API comes in.
+
+Think of it like this:
+Our Python Application
+
+Sends a question
+LLM API
+
+Connects our application to the model
+LLM (Groq-hosted model)
+
+Processes the question and generates an answer
+Python Application receives the response
+API vs SDK
+- API: The interface that lets two applications communicate.
+- SDK: A software library that makes it easier to use that API from Python.
+For example, in our Week 1 project:
+from groq import Groqclient = Groq(api_key="YOUR_API_KEY")
+Here:
+- groq is the Python SDK.
+- Groq() creates a client to communicate with Groq.
+- The API key authenticates our application.
+Quick question
+In our Week 1 project, which service did we use to access the LLM?
+A. FastAPI
+B. Groq
+C. Pydantic
+D. Instructor
+Correct! Groq gave us access to the LLM.
+
+next
+Correct! Let's move to the next concept.
+Topic 2: Prompt Templates
+First, what is a prompt?
+
+A prompt is an instruction or message we give to an LLM to tell it what to do.
+
+For example:
+prompt = "Explain what Python is in simple words."
+The LLM reads this prompt and generates an answer.
+
+But what if we want to use the same prompt for different users or questions?
+
+Instead of writing a new prompt every time, we use a Prompt Template.
+
+Example:
+template = "Explain {topic} in simple words."prompt = template.format(topic="Python")
+Output:
+Explain Python in simple words.
+Now change the topic:
+prompt = template.format(topic="Artificial Intelligence")
+Output:
+Explain Artificial Intelligence in simple words.
+Why do we use Prompt Templates?
+- Reuse the same instructions.
+- Insert dynamic values.
+- Avoid writing prompts repeatedly.
+- Generate responses based on different user inputs.
+Connection to our Week 2 project
+Suppose the user enters:
+
+"My payment was deducted twice."
+
+Our application detects:
+intent = "transaction_issue"
+We can create a prompt template:
+template = """You are a customer support assistant.User message: {message}Detected intent: {intent}Generate a helpful response."""
+Python fills in {message} and {intent} before sending the prompt to the LLM.
+
+Remember the difference:
+- Prompt = actual instruction sent to the LLM.
+- Prompt Template = reusable structure containing placeholders.
+- Dynamic values = information inserted into those placeholders.
+Quick check
+What is the main purpose of a Prompt Template?
+To train an LLM
+To reuse prompts with dynamic values
+To store API keys
+To validate JSON
+Correct! That's exactly why we use prompt templates.
+
+next
+Great! Now let's understand the next concept.
+Topic 3: Dynamic Context Generation
+First, understand the difference:
+- Prompt: Instructions given to the LLM.
+- Context: Additional information given to the LLM to help it generate a relevant response.
+Example:
+
+A customer asks:
+
+"My payment was deducted twice."
+
+Our Week 1 workflow detects:
+{    "intent": "transaction_issue",    "risk": "medium",    "priority": "normal"}
+Now, instead of sending only the customer's question to the LLM, we also provide the detected information.
+context = {    "message": "My payment was deducted twice.",    "intent": "transaction_issue",    "risk": "medium",    "priority": "normal"}
+We use this information to create a prompt:
+prompt = f"""You are a customer support assistant.Customer message: {context['message']}Intent: {context['intent']}Risk: {context['risk']}Priority: {context['priority']}Generate a helpful response."""
+The LLM now has more information to generate a relevant answer.
+Why is dynamic context useful?
+Imagine two customers:
+Customer message	Detected intent
+I cannot log in	account_access
+My payment failed	transaction_issue
+If we provide the detected intent, the LLM can generate responses appropriate to each problem instead of giving generic answers.
+
+Remember: Dynamic context means providing relevant information based on the current user's request rather than using the same fixed information every time.
+Quick check
+A customer says, "I forgot my password."
+
+Our system detects account_access.
+
+What should we provide to the LLM?
+Only the fixed system prompt
+Customer message and detected intent
+Only the API key
+Correct! This gives the LLM useful context for its response.
+
+next
+Correct! Let's move ahead.
+Topic 4: Introduction to LangChain
+First, understand the problem LangChain solves.
+
+When building an AI application, we may need to connect several components:
+- LLM
+- Prompt templates
+- User input
+- Context
+- Output processing
+- External tools
+Managing all these components manually can become difficult.
+
+LangChain is a framework that helps us connect these components and build LLM-powered applications.
+Simple example
+Without LangChain, we manually create a prompt and send it to Groq:
+from groq import Groqclient = Groq()response = client.chat.completions.create(    model="your-model",    messages=[        {"role": "user", "content": "Explain Python"}    ])
+With LangChain, we can organize the workflow using reusable components.
+
+For example:
+from langchain_core.prompts import ChatPromptTemplateprompt = ChatPromptTemplate.from_template(    "Explain {topic} in simple words.")
+Now we can provide different topics using the same template.
+Important LangChain components
+Component	Purpose
+Chat Models	Connect to LLMs
+Prompt Templates	Create reusable prompts
+Output Parsers	Process model responses
+Chains	Connect multiple steps
+Tools	Allow LLM workflows to use external functions
+Connection to our Week 2 project
+Our workflow could become:
+
+User Question → Intent Detection → Prompt Template → Groq LLM → Response
+
+LangChain helps organize this process.
+
+Remember: LangChain is not an LLM. It is a framework used to build applications around LLMs.
+Quick check
+What is LangChain?
+An AI model like GPT
+A framework for building LLM applications
+A database for storing JSON
+A Python data validation library
+Correct! LangChain helps connect LLM application components.
+
+next
+Correct! Now let's move to the next topic.
+Topic 5: Markdown Response Generation
+First, what is Markdown?
+
+Markdown is a simple formatting language used to make plain text look structured and readable.
+
+For example, an LLM might generate this response:
+PLAIN TEXT
+
+Your payment issue has been identified. Please check your transaction history. Contact support if the amount is still deducted twice.
+MARKDOWN FORMATTING
+
+Your payment issue has been identified.
+
+Please follow these steps:
+1. Check your transaction history.
+2. Verify the deducted amount.
+3. Contact customer support if the issue continues.
+Keep your transaction ID ready.
+Common Markdown syntax
+Syntax	Result
+# Heading	Large heading
+**Hello**	Hello
+*Hello*	Hello
+- Item	Bullet point
+1. Item	Numbered list
+`code`	code
+How does this work in our project?
+The workflow is:
+1. User submits a question.
+2. We detect the intent.
+3. We send the prompt and context to the LLM.
+4. The LLM generates a Markdown-formatted response.
+5. React displays the formatted response.
+Important: Markdown is just the format of the response. It doesn't make the LLM smarter or change its underlying answer.
+Quick check
+What does this Markdown produce?
+**Payment Successful**
+Payment Successful in bold
+Payment Successful as a heading
+Payment Successful as a bullet point
+Correct! Double asterisks make text bold.
+
+next
+Correct! Next topic.
+Topic 6: React Markdown (react-markdown)
+We now know how the LLM generates Markdown. But how does React display it properly?
+
+That's where react-markdown comes in.
+
+It's a React library that converts Markdown text into formatted UI elements.
+
+For example, suppose our LLM returns:
+# Payment Support
+
+**Your issue has been identified.**
+
+1. Check your transaction history.
+2. Contact customer support.
+If we simply display this as normal text, the user may see the Markdown symbols (#, **, etc.).
+
+Instead, we use react-markdown.
+
+Step 1: Install the package
+npm install react-markdown
+Step 2: Use it in a React component
+import ReactMarkdown from "react-markdown";
+
+function Response({ answer }) {
+    return (
+        <div>
+            <ReactMarkdown>
+                {answer}
+            </ReactMarkdown>
+        </div>
+    );
+}
+
+export default Response;
+Here:
+- answer contains the Markdown response from the LLM.
+- ReactMarkdown converts it into formatted React elements.
+- React displays the formatted content to the user.
+How it fits into Week 2
+Groq LLM
+
+Generates Markdown text
+React Markdown
+
+Converts Markdown into formatted elements
+React UI
+
+Displays the formatted answer
+Remember:
+- Markdown = Formatting syntax.
+- react-markdown = Library that renders Markdown in React.
+Quick check
+What is the purpose of react-markdown?
+To connect React to Groq
+To convert Markdown text into formatted React elements
+To detect user intent
+To validate JSON using Pydantic
+Correct! That's exactly what react-markdown does.
+
+next
+Great! We've covered the main concepts. Now let's understand the final topic.
+Topic 7: Error Handling, Testing and Workflow Validation
+When building an AI application, things don't always work perfectly.
+
+For example:
+- Groq API might be unavailable.
+- API key might be invalid.
+- User might submit an empty message.
+- LLM might take too long to respond.
+- Backend might return an unexpected response.
+We need to handle these situations properly.
+
+1. Error Handling
+
+In Python, we use try and except.
+try:    response = client.chat.completions.create(        model="your-model",        messages=[            {"role": "user", "content": "Explain Python"}        ]    )except Exception as error:    print("Something went wrong:", error)
+If the API call fails, the application handles the error instead of crashing unexpectedly.
+
+2. Loading States
+
+While waiting for the LLM response, we should inform the user that processing is happening.
+
+Example:
+<button disabled={loading}>
+    {loading ? "Generating..." : "Generate Response"}
+</button>
+3. Testing
+
+We should test different scenarios:
+Test	Expected result
+Normal question	Relevant response
+Payment issue	Payment-related response
+Account access issue	Login-related response
+Empty input	Validation error
+Invalid API key	API error handled
+API timeout	Timeout handled
+4. Workflow Validation
+
+We must verify that the entire process works correctly:
+
+User Question → Intent Detection → LLM → Markdown → React UI.
+
+Testing only the LLM isn't enough. We need to test the complete application.
